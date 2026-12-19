@@ -1,1 +1,109 @@
+{% extends "base.html" %}
 
+ 
+
+{% block title %}Editar Tarea #{{ tarea.id }} | EduTrack{% endblock %}
+
+ 
+
+{% block content %}
+
+<div class="card" style="max-width: 650px; margin: auto;">
+
+    <h2>Editar Tarea #{{ tarea.id }}</h2>
+
+    <form class="stacked" action="{{ url_for('editar_tarea', tarea_id=tarea.id) }}" method="POST">
+
+        <div>
+
+            <label for="proyecto_id">Proyecto Asociado *</label>
+
+            <select id="proyecto_id" name="proyecto_id" required>
+
+                {% for p in proyectos %}
+
+                    <option value="{{ p.id }}" {% if p.id == tarea.proyecto_id %}selected{% endif %}>
+
+                        {{ p.nombre }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div>
+
+            <label for="titulo">Titulo de la Tarea *</label>
+
+            <input type="text" id="titulo" name="titulo" maxlength="120" required value="{{ tarea.titulo }}">
+
+        </div>
+
+        <div>
+
+            <label for="responsable">Responsable *</label>
+
+            <input type="text" id="responsable" name="responsable" maxlength="80" required value="{{ tarea.responsable }}">
+
+        </div>
+
+        <div class="grid-2" style="gap: 12px;">
+
+            <div>
+
+                <label for="prioridad">Prioridad</label>
+
+                <select id="prioridad" name="prioridad">
+
+                    <option value="Baja" {% if tarea.prioridad == 'Baja' %}selected{% endif %}>Baja</option>
+
+                    <option value="Media" {% if tarea.prioridad == 'Media' %}selected{% endif %}>Media</option>
+
+                    <option value="Alta" {% if tarea.prioridad == 'Alta' %}selected{% endif %}>Alta</option>
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="estado">Estado</label>
+
+                <select id="estado" name="estado">
+
+                    <option value="Pendiente" {% if tarea.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+
+                    <option value="En Progreso" {% if tarea.estado == 'En Progreso' %}selected{% endif %}>En Progreso</option>
+
+                    <option value="Completada" {% if tarea.estado == 'Completada' %}selected{% endif %}>Completada</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div>
+
+            <label for="fecha_limite">Fecha Limite</label>
+
+            <input type="date" id="fecha_limite" name="fecha_limite" value="{{ tarea.fecha_limite or '' }}">
+
+        </div>
+
+        <div class="actions" style="margin-top: 8px;">
+
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancelar</a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
