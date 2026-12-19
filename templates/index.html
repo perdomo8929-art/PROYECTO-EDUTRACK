@@ -1,1 +1,429 @@
+{% extends "base.html" %}
 
+ 
+
+{% block content %}
+
+<div class="kpi-grid">
+
+    <div class="kpi">
+
+        <div class="label">Total de Tareas</div>
+
+        <div class="value">{{ metricas.Total }}</div>
+
+    </div>
+
+    <div class="kpi pendiente">
+
+        <div class="label">Pendientes</div>
+
+        <div class="value">{{ metricas.Pendiente }}</div>
+
+    </div>
+
+    <div class="kpi progreso">
+
+        <div class="label">En Progreso</div>
+
+        <div class="value">{{ metricas['En Progreso'] }}</div>
+
+    </div>
+
+    <div class="kpi completada">
+
+        <div class="label">Completadas</div>
+
+        <div class="value">{{ metricas.Completada }}</div>
+
+    </div>
+
+</div>
+
+ 
+
+<div class="grid-2">
+
+    <div class="card">
+
+        <h2>1. Nuevo Proyecto Academico</h2>
+
+        <form class="stacked" action="{{ url_for('crear_proyecto') }}" method="POST">
+
+            <div>
+
+                <label for="nombre">Nombre del Proyecto *</label>
+
+                <input type="text" id="nombre" name="nombre" maxlength="100" required
+
+                       placeholder="Ej. Arquitectura Clean Code Corte 3">
+
+            </div>
+
+            <div>
+
+                <label for="descripcion">Descripcion *</label>
+
+                <textarea id="descripcion" name="descripcion" rows="3" maxlength="255" required
+
+                         placeholder="Objetivo y alcance del proyecto..."></textarea>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar Proyecto</button>
+
+        </form>
+
+    </div>
+
+ 
+
+    <div class="card">
+
+        <h2>2. Registrar Tarea / Entregable</h2>
+
+        {% if proyectos %}
+
+        <form class="stacked" action="{{ url_for('crear_tarea') }}" method="POST">
+
+            <div>
+
+                <label for="proyecto_id">Proyecto Asociado *</label>
+
+                <select id="proyecto_id" name="proyecto_id" required>
+
+                    {% for p in proyectos %}
+
+                        <option value="{{ p.id }}">{{ p.nombre }}</option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="titulo">Titulo de la Tarea *</label>
+
+                <input type="text" id="titulo" name="titulo" maxlength="120" required
+
+                       placeholder="Ej. Implementar capa DAO con PyMySQL">
+
+            </div>
+
+            <div class="grid-2" style="gap: 10px;">
+
+                <div>
+
+                    <label for="responsable">Responsable *</label>
+
+                    <input type="text" id="responsable" name="responsable" maxlength="80" required
+
+                           placeholder="Nombre del estudiante">
+
+                </div>
+
+                <div>
+
+                    <label for="fecha_limite">Fecha Limite</label>
+
+                    <input type="date" id="fecha_limite" name="fecha_limite">
+
+                </div>
+
+            </div>
+
+            <div class="grid-2" style="gap: 10px;">
+
+                <div>
+
+                    <label for="prioridad">Prioridad</label>
+
+                    <select id="prioridad" name="prioridad">
+
+                        <option value="Baja">Baja</option>
+
+                        <option value="Media" selected>Media</option>
+
+                        <option value="Alta">Alta</option>
+
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label for="estado">Estado Inicial</label>
+
+                    <select id="estado" name="estado">
+
+                        <option value="Pendiente" selected>Pendiente</option>
+
+                        <option value="En Progreso">En Progreso</option>
+
+                        <option value="Completada">Completada</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">Agregar Tarea</button>
+
+        </form>
+
+        {% else %}
+
+            <p style="color: #64748b;">Primero debes crear al menos un proyecto en el formulario de la izquierda para poder asignarle tareas.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+ 
+
+<div class="card">
+
+    <h2>Proyectos Registrados ({{ proyectos|length }})</h2>
+
+    {% if proyectos %}
+
+    <div style="overflow-x: auto;">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                   <th>Proyecto</th>
+
+                   <th>Descripcion</th>
+
+                    <th>Tareas</th>
+
+                    <th>Accion</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for p in proyectos %}
+
+                <tr>
+
+                    <td>#{{ p.id }}</td>
+
+                    <td><strong>{{ p.nombre }}</strong></td>
+
+                    <td>{{ p.descripcion }}</td>
+
+                    <td><span class="badge est-En">{{ p.total_tareas }} tareas</span></td>
+
+                    <td>
+
+                        <form action="{{ url_for('eliminar_proyecto', proyecto_id=p.id) }}" method="POST"
+
+                             onsubmit="return confirm('¿Eliminar este proyecto y todas sus tareas?');">
+
+                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <p style="color: #64748b;">No hay proyectos registrados todavia.</p>
+
+    {% endif %}
+
+</div>
+
+ 
+
+<div class="card">
+
+    <h2>Tablero de Tareas y Entregables</h2>
+
+    <form class="filter-bar" action="{{ url_for('index') }}" method="GET">
+
+        <div>
+
+            <label for="q">Buscar por titulo o responsable</label>
+
+            <input type="text" id="q" name="q" value="{{ busqueda }}" placeholder="Escribir palabra clave...">
+
+        </div>
+
+        <div>
+
+            <label for="f_proyecto">Filtrar por proyecto</label>
+
+            <select id="f_proyecto" name="proyecto_id">
+
+                <option value="">Todos los proyectos</option>
+
+                {% for p in proyectos %}
+
+                    <option value="{{ p.id }}" {% if filtro_proyecto == p.id %}selected{% endif %}>
+
+                        {{ p.nombre }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div>
+
+            <label for="f_estado">Filtrar por estado</label>
+
+            <select id="f_estado" name="estado">
+
+                <option value="">Todos los estados</option>
+
+                <option value="Pendiente" {% if filtro_estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+
+                <option value="En Progreso" {% if filtro_estado == 'En Progreso' %}selected{% endif %}>En Progreso</option>
+
+                <option value="Completada" {% if filtro_estado == 'Completada' %}selected{% endif %}>Completada</option>
+
+            </select>
+
+        </div>
+
+        <div class="actions">
+
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Limpiar</a>
+
+        </div>
+
+    </form>
+
+ 
+
+    {% if tareas %}
+
+    <div style="overflow-x: auto;">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Tarea</th>
+
+                   <th>Proyecto</th>
+
+                   <th>Responsable</th>
+
+                   <th>Prioridad</th>
+
+                    <th>Estado</th>
+
+                   <th>Entrega</th>
+
+                   <th>Acciones</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for t in tareas %}
+
+                <tr>
+
+                    <td><strong>{{ t.titulo }}</strong></td>
+
+                    <td>{{ t.proyecto_nombre }}</td>
+
+                    <td>{{ t.responsable }}</td>
+
+                    <td><span class="badge prio-{{ t.prioridad }}">{{ t.prioridad }}</span></td>
+
+                    <td><span class="badge est-{{ t.estado.split(' ')[0] }}">{{ t.estado }}</span></td>
+
+                    <td>{{ t.fecha_limite or 'Sin fecha' }}</td>
+
+                    <td>
+
+                        <div class="actions">
+
+                            {% if t.estado != 'Completada' %}
+
+                            <form action="{{ url_for('cambiar_estado_tarea', tarea_id=t.id) }}" method="POST">
+
+                                <input type="hidden" name="nuevo_estado"
+
+                                      value="{{ 'En Progreso' if t.estado == 'Pendiente' else 'Completada' }}">
+
+                                <button type="submit" class="btn btn-success btn-sm">
+
+                                    {{ 'Iniciar' if t.estado == 'Pendiente' else 'Completar' }}
+
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                            <a href="{{ url_for('editar_tarea', tarea_id=t.id) }}" class="btn btn-warning btn-sm">Editar</a>
+
+                            <form action="{{ url_for('eliminar_tarea', tarea_id=t.id) }}" method="POST"
+
+                                 onsubmit="return confirm('¿Seguro que deseas eliminar esta tarea?');">
+
+                                <button type="submit" class="btn btn-danger btn-sm">Borrar</button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <p style="color: #64748b;">No se encontraron tareas con los criterios seleccionados.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
