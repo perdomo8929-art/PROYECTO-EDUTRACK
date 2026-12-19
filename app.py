@@ -118,7 +118,7 @@ def crear_proyecto():
 
        proyecto_service.crear_proyecto(nombre=nombre, descripcion=descripcion)
 
-        flash("Proyecto creado correctamente en MySQL.", "success")
+       flash("Proyecto creado correctamente en MySQL.", "success")
 
     except AppBaseError as error:
 
@@ -140,7 +140,7 @@ def eliminar_proyecto(proyecto_id: int):
 
        proyecto_service.eliminar_proyecto(proyecto_id)
 
-        flash("Proyecto y sus tareas asociadas eliminados correctamente.", "success")
+       flash("Proyecto y sus tareas asociadas eliminados correctamente.", "success")
 
     except AppBaseError as error:
 
