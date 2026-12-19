@@ -1,1 +1,175 @@
+<!DOCTYPE html>
 
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}EduTrack | Gestion de Proyectos y Tareas{% endblock %}</title>
+
+    <style>
+
+        :root {
+
+            --primary: #1e3a8a;
+
+            --primary-light: #2563eb;
+
+            --bg: #f1f5f9;
+
+            --card: #ffffff;
+
+            --text: #0f172a;
+
+            --muted: #64748b;
+
+            --border: #e2e8f0;
+
+            --success-bg: #dcfce7;
+
+            --success-text: #166534;
+
+            --error-bg: #fee2e2;
+
+            --error-text: #991b1b;
+
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+        header { background: var(--primary); color: white; padding: 18px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+
+        header .nav-container { max-width: 1180px; margin: auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+        header h1 { font-size: 1.35rem; letter-spacing: 0.3px; }
+
+        header span { font-size: 0.85rem; background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 20px; }
+
+        .container { max-width: 1180px; margin: 24px auto; padding: 0 18px; }
+
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-weight: 500; border-left: 5px solid; }
+
+        .alert-success { background: var(--success-bg); color: var(--success-text); border-color: #16a34a; }
+
+        .alert-error { background: var(--error-bg); color: var(--error-text); border-color: #dc2626; }
+
+        .card { background: var(--card); border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(15,23,42,0.06); border: 1px solid var(--border); margin-bottom: 20px; }
+
+        .card h2 { font-size: 1.1rem; color: var(--primary); margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+
+        .kpi { background: var(--card); padding: 16px 20px; border-radius: 10px; border: 1px solid var(--border); border-top: 4px solid var(--primary-light); }
+
+        .kpi.pendiente { border-top-color: #f59e0b; }
+
+        .kpi.progreso { border-top-color: #3b82f6; }
+
+        .kpi.completada { border-top-color: #10b981; }
+
+        .kpi .label { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+
+        .kpi .value { font-size: 1.8rem; font-weight: 700; color: var(--text); margin-top: 4px; }
+
+        form.stacked { display: flex; flex-direction: column; gap: 10px; }
+
+        label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+
+        input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; font-family: inherit; }
+
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+
+        .btn { display: inline-block; padding: 9px 15px; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+
+        .btn-primary { background: var(--primary-light); color: white; }
+
+        .btn-primary:hover { background: var(--primary); }
+
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+        .btn-warning { background: #f59e0b; color: white; }
+
+        .btn-success { background: #10b981; color: white; }
+
+        .btn-danger { background: #ef4444; color: white; }
+
+        .btn-secondary { background: #64748b; color: white; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+
+        th { background: #f8fafc; color: #334155; font-weight: 700; }
+
+        .badge { padding: 3px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; display: inline-block; }
+
+        .prio-Alta { background: #fee2e2; color: #b91c1c; }
+
+        .prio-Media { background: #fef3c7; color: #b45309; }
+
+        .prio-Baja { background: #e0f2fe; color: #0369a1; }
+
+        .est-Pendiente { background: #f1f5f9; color: #475569; }
+
+        .est-En { background: #dbeafe; color: #1d4ed8; }
+
+        .est-Completada { background: #dcfce7; color: #15803d; }
+
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .filter-bar { display: grid; grid-template-columns: 2fr 1.5fr 1.5fr auto; gap: 10px; align-items: end; margin-bottom: 14px; }
+
+        @media (max-width: 768px) { .filter-bar { grid-template-columns: 1fr; } }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <div class="nav-container">
+
+            <h1>EduTrack | Gestion de Proyectos y Entregables</h1>
+
+            <span>Arquitectura en Capas + DAO + MySQL Aiven</span>
+
+        </div>
+
+    </header>
+
+ 
+
+    <div class="container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+ 
+
+        {% block content %}{% endblock %}
+
+    </div>
+
+</body>
+
+</html>
